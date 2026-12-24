@@ -1,0 +1,176 @@
+# French translation of WinRedline.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "{0} detected, now protected"
+msgstr "{0} détecté, surveillance active"
+
+msgid "{0} has closed"
+msgstr "{0} est fermé"
+
+msgid "Windows denies access to {0} (running as administrator?)"
+msgstr "Windows refuse l'accès à {0} (lancé en administrateur ?)"
+
+msgid "memory almost full, {0} MB free"
+msgstr "mémoire presque pleine, {0} Mo libres"
+
+msgid "processor at {0} °C"
+msgstr "processeur à {0} °C"
+
+msgid "graphics card at {0} °C"
+msgstr "carte graphique à {0} °C"
+
+msgid "The graphics card has not responded for {0} s"
+msgstr "La carte graphique ne répond plus depuis {0} s"
+
+msgid "Warning: {0}"
+msgstr "Attention : {0}"
+
+msgid "Closing {0}: {1}"
+msgstr "Fermeture de {0} : {1}"
+
+msgid "Could not close {0}: {1}"
+msgstr "Impossible de fermer {0} : {1}"
+
+msgid "{0} was too slow to close, so it was forced to stop"
+msgstr "{0} ne se fermait pas assez vite : arrêt forcé"
+
+msgid "WinRedline is still running"
+msgstr "WinRedline reste actif"
+
+msgid "Click the WinRedline icon near the clock to reopen the window."
+msgstr "Clique sur l'icône WinRedline près de l'horloge pour rouvrir la fenêtre."
+
+msgid "free RAM {0}"
+msgstr "RAM libre {0}"
+
+msgid "{0:0.0} GB"
+msgstr "{0:0.0} Go"
+
+msgid "{0} MB"
+msgstr "{0} Mo"
+
+msgid "Closing an app"
+msgstr "Fermeture en cours"
+
+msgid "Protection on"
+msgstr "Protection active"
+
+msgid "No app selected"
+msgstr "Aucune application choisie"
+
+msgid "Waiting for your apps"
+msgstr "En attente de tes applications"
+
+msgid "Memory"
+msgstr "Mémoire"
+
+msgid "free of {0}"
+msgstr "libres sur {0}"
+
+msgid "Processor"
+msgstr "Processeur"
+
+msgid "motherboard sensor"
+msgstr "capteur de la carte mère"
+
+msgid "sensor unavailable"
+msgstr "capteur indisponible"
+
+msgid "memory {0} / {1}"
+msgstr "mémoire {0} / {1}"
+
+msgid ", load {0}%"
+msgstr ", charge {0} %"
+
+msgid "Graphics card"
+msgstr "Carte graphique"
+
+msgid "Apps to close"
+msgstr "Applications à fermer"
+
+msgid "None yet."
+msgstr "Aucune pour l'instant."
+
+msgid "not running"
+msgstr "fermé"
+
+msgid "Add an app"
+msgstr "Ajouter une application"
+
+msgid "Limit reached"
+msgstr "Maximum atteint"
+
+msgid "Events"
+msgstr "Événements"
+
+msgid "Nothing to report yet."
+msgstr "Rien à signaler pour l'instant."
+
+msgid "Options"
+msgstr "Options"
+
+msgid "Warning sound"
+msgstr "Son d'alerte"
+
+msgid "Start with Windows"
+msgstr "Lancer avec Windows"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Defaults"
+msgstr "Par défaut"
+
+msgid "Logs"
+msgstr "Journaux"
+
+msgid "Warn at {0}"
+msgstr "Alerte {0}"
+
+msgid "Close at {0}"
+msgstr "Fermer {0}"
+
+msgid "Close apps"
+msgstr "Fermer les applications"
+
+msgid "Open WinRedline"
+msgstr "Ouvrir WinRedline"
+
+msgid "Open logs"
+msgstr "Ouvrir les journaux"
+
+msgid "Quit (stops protection)"
+msgstr "Quitter (arrête la protection)"
+
+msgid "Add apps"
+msgstr "Ajouter des applications"
+
+msgid "Click a column to sort. Ctrl + click to select several."
+msgstr "Clique sur une colonne pour trier. Ctrl + clic pour en choisir plusieurs."
+
+msgid "App"
+msgstr "Application"
+
+msgid "#,0 MB"
+msgstr "#,0 Mo"
+
+msgid "GPU memory"
+msgstr "Mémoire GPU"
+
+msgid "Choose a file…"
+msgstr "Choisir un fichier…"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Apps"
+msgstr "Applications"
+
+msgid "Windows needs this program, so WinRedline cannot close it."
+msgstr "Windows a besoin de ce programme : WinRedline ne peut pas le fermer."
+
+msgid "driver sensor"
+msgstr "capteur du pilote"
