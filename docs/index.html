@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinRedline</title>
+<meta name="description" content="A small Windows app that warns you, then closes the apps you chose, before your PC freezes.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke-width='3.5'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230d0d10'/%3E%3Cpath d='M5.6 22A12 12 0 0 1 23.7 6.8' stroke='%23eceff4'/%3E%3Cpath d='M24.9 8A12 12 0 0 1 26.4 22' stroke='%23ff4236'/%3E%3Cpath d='M16 17l5.5-6' stroke='%23ff4236' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* Same glass and rings as the T-Shai home page, with WinRedline's red and yellow. */
+:root {
+  --bg: #0b0c0f; --ink: #f1f3f6; --dim: #bcc0c8; --amber: #ffb82c; --red: #ff4236;
+  --glass: rgba(27, 25, 30, .54); --edge: rgba(255, 255, 255, .14); --turn: 0deg; --x: 70vw; --y: 35vh;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; background: var(--bg); }
+body { margin: 0; color: var(--ink); font: 1.0625rem/1.6 "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+a { color: var(--ink); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+.back { position: fixed; inset: 0; z-index: -1; overflow: hidden; background:
+  radial-gradient(32rem circle at var(--x) var(--y), rgba(255, 66, 54, .13), transparent 75%),
+  radial-gradient(60rem circle at 88% 108%, rgba(255, 66, 54, .3), transparent 70%),
+  radial-gradient(64rem circle at 10% -12%, rgba(30, 104, 122, .34), transparent 70%), var(--bg); }
+.back svg { position: absolute; width: 130vmax; height: 130vmax; left: 73%; top: 48%; margin: -65vmax 0 0 -65vmax; transform: rotate(var(--turn)); will-change: transform; }
+.glass { background: var(--grain), var(--glass); border: 1px solid var(--edge); border-top-color: rgba(255, 255, 255, .28); border-radius: 16px;
+  -webkit-backdrop-filter: blur(22px) saturate(165%); backdrop-filter: blur(22px) saturate(165%); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: #1d1c21; } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: #1d1c21; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+nav { position: sticky; top: .9rem; z-index: 1; display: flex; width: max-content; max-width: calc(100% - 1.5rem); margin: 0 auto; padding: .3rem; overflow-x: auto; scrollbar-width: none; }
+nav.glass { border-radius: 999px; }
+nav a { padding: .55rem 1.15rem; border-radius: 999px; text-decoration: none; color: var(--dim); white-space: nowrap; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { color: var(--ink); background: rgba(255, 66, 54, .34); }
+nav .up { border-right: 1px solid var(--edge); border-radius: 999px 0 0 999px; margin-right: .3rem; }
+nav a:focus-visible { outline-offset: -3px; }
+
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; min-height: 90vh; padding: 3rem 0; }
+h1 { font-size: clamp(3.1rem, 8vw, 5.6rem); font-style: italic; line-height: 1; margin: 0 0 1.1rem; }
+h1 b { color: var(--red); }
+.hero p { max-width: 29rem; }
+.lead { font-size: 1.6rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+h2 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 1.4rem; text-wrap: balance; }
+h3 { font-size: 1.125rem; margin: 0 0 .3rem; }
+p { margin: 0 0 1rem; max-width: 62ch; }
+ul { margin: 0 0 1rem; padding-left: 1.3rem; max-width: 62ch; }
+li { margin-bottom: .3rem; }
+.dim { color: var(--dim); }
+.get { display: inline-block; background: #d6281e; color: #fff; font-weight: 700; font-size: 1.125rem; text-decoration: none; padding: .85rem 1.7rem; border-radius: 999px; margin: .8rem 0; }
+.get:hover { background: #e2342a; }
+.small { font-size: .9375rem; }
+
+/* The gauge stands free, in the middle of the rings */
+.dial svg { display: block; width: 100%; max-width: 27rem; margin: 0 auto; overflow: visible; }
+.dial text { fill: var(--dim); font-size: 15px; text-anchor: middle; }
+.dial #free { fill: var(--ink); font-size: 58px; font-weight: 700; }
+#needle { transition: transform .25s ease-out; filter: drop-shadow(0 0 7px rgba(255, 66, 54, .8)); }
+.try { padding: 1rem 1.3rem 1.1rem; margin-top: 1rem; }
+.try label { display: block; color: var(--dim); }
+.try input { width: 100%; height: 44px; margin: 0; accent-color: var(--red); cursor: pointer; }
+#say { min-height: 3.2em; margin: .2rem 0 0; font-weight: 600; }
+.warn #say, .warn #free { color: var(--amber); fill: var(--amber); }
+.close #say, .close #free { color: #ff6f65; fill: #ff6f65; }
+
+section { padding: 0 0 5rem; }
+.shot { padding: .8rem; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.pane { padding: 2rem; }
+.pane > :last-child { margin-bottom: 0; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem 3rem; }
+.facts p { margin: 0; color: var(--dim); }
+.release { padding: 1.2rem 1.5rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; align-items: center; }
+.release h3 { margin: 0; }
+.release a { padding: .6rem 0; }
+.sum { flex-basis: 100%; max-width: none; margin: 0; font-size: .875rem; }
+.sum code { font: .8125rem/1.5 Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+.sum a { white-space: nowrap; margin-left: .5rem; }
+footer { border-top: 1px solid var(--edge); padding: 1.5rem 0 2.5rem; color: var(--dim); }
+@media (max-width: 50rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 4rem 0; } .facts { grid-template-columns: 1fr; }
+  .back svg { left: 60%; top: 108%; } .pane { padding: 1.4rem; } nav a { padding: .55rem .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #needle { transition: none; } }
+</style>
+</head>
+<body>
+<div class="back" aria-hidden="true">
+  <svg viewBox="-500 -500 1000 1000" fill="none">
+    <g stroke="#c9b9bb" stroke-opacity=".17"><circle r="150"/><circle r="190"/><circle r="250"/><circle r="310"/><circle r="370"/><circle r="430"/><circle r="490"/></g>
+    <circle r="220" stroke="#f1f3f6" stroke-opacity=".26" stroke-width="10" pathLength="360" stroke-dasharray=".6 3.4"/>
+    <g stroke-linecap="round"><circle r="190" stroke="#ffb82c" stroke-opacity=".85" stroke-width="5" pathLength="360" stroke-dasharray="26 334" transform="rotate(262)"/><circle r="250" stroke="#ff4236" stroke-opacity=".85" stroke-width="9" pathLength="360" stroke-dasharray="52 308" transform="rotate(292)"/>
+    <circle r="310" stroke="#ff4236" stroke-opacity=".6" stroke-width="4" pathLength="360" stroke-dasharray="40 320" transform="rotate(84)"/><circle r="370" stroke="#35a7b8" stroke-opacity=".55" stroke-width="4" pathLength="360" stroke-dasharray="34 326" transform="rotate(112)"/></g>
+  </svg>
+</div>
+
+<nav class="glass" aria-label="Sections">
+  <a class="up" href="../">T-Shai</a>
+  <a href="#top" aria-current="true">WinRedline</a>
+  <a href="#features">Features</a>
+  <a href="#warnings">Warnings</a>
+  <a href="#releases">Releases</a>
+</nav>
+
+<div class="wrap">
+<main>
+<div class="hero" id="top">
+  <div>
+    <h1>Win<b>Redline</b></h1>
+    <p class="lead">Closes the app before your PC freezes</p>
+    <p>WinRedline watches free memory and the temperature of your processor and graphics card. In the yellow zone it warns you with a sound. In the red zone it closes the apps you chose.</p>
+    <a class="get" href="https://github.com/T-Shai/winredline/releases/latest/download/WinRedlineSetup.exe">Download for Windows</a>
+    <p class="dim small">Free. Windows 10 or 11, 64-bit. No administrator rights needed.</p>
+  </div>
+
+  <div class="dial" id="dial">
+    <svg viewBox="-198 -182 396 292" role="img" aria-label="Memory gauge">
+      <g fill="none" stroke-width="14">
+        <circle r="150" pathLength="360" stroke="#fff" stroke-opacity=".17" stroke-dasharray="192 360" transform="rotate(150)"/>
+        <circle r="150" pathLength="360" stroke="#ffb82c" stroke-dasharray="24 360" transform="rotate(342)"/>
+        <circle r="150" pathLength="360" stroke="#ff4236" stroke-dasharray="24 360" transform="rotate(6)"/>
+      </g>
+      <g stroke="#a3a3ae" stroke-width="3">
+        <path d="M122 0H134" transform="rotate(150)"/><path d="M122 0H134" transform="rotate(198)"/><path d="M122 0H134" transform="rotate(246)"/>
+        <path d="M122 0H134" transform="rotate(294)"/><path d="M122 0H134" stroke="#ffb82c" transform="rotate(342)"/><path d="M122 0H134" stroke="#ff4236" transform="rotate(30)"/>
+      </g>
+      <text x="-156" y="98">50</text><text x="-176" y="-52">60</text><text x="-74" y="-162">70</text><text x="74" y="-162">80</text><text x="176" y="-52">90</text><text x="160" y="98">100%</text>
+      <path id="needle" d="M88 0H146" stroke="#ff4236" stroke-width="7" stroke-linecap="round" style="transform: rotate(256deg)"/>
+      <text id="free" y="14">4.5</text>
+      <text y="42">GB free of 16</text>
+    </svg>
+    <div class="try glass">
+    <label for="used">Try it: memory in use</label>
+    <input id="used" type="range" min="50" max="99" value="72">
+    <p id="say" aria-live="polite">Nothing to do.</p>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="shot glass"><img src="screenshot.png" width="1390" height="775" alt="The WinRedline window: three gauges for memory, processor and graphics card, the list of apps to close, recent events and options"></div>
+</section>
+
+<section id="features">
+  <h2>What it does</h2>
+  <div class="facts pane glass">
+    <div><h3>Only closes what you picked</h3><p>The list starts empty. The picker shows how much memory and graphics card each app is using.</p></div>
+    <div><h3>Asks before forcing</h3><p>The app gets 10 seconds to save when memory is short, 60 otherwise. After that it is forced to stop, so unsaved work can be lost.</p></div>
+    <div><h3>You set both limits</h3><p>The defaults fit your PC. Drag the yellow and red handles to change them.</p></div>
+    <div><h3>Stays on your PC</h3><p>The app sends nothing over the network. Its logs help you see what happened just before a freeze.</p></div>
+  </div>
+</section>
+
+<section id="warnings">
+  <h2>If Windows or your antivirus shows a warning</h2>
+  <div class="pane glass">
+  <p>This can happen even though the app is harmless. Antivirus programs also judge a file by how it looks and behaves, and WinRedline has a few things in common with unwanted software:</p>
+  <ul>
+    <li>It closes other programs. That is its whole job, but some malware does it too.</li>
+    <li>It runs in the background, and can start with Windows if you turn that on.</li>
+    <li>The installer carries the app inside itself and unpacks it.</li>
+    <li>It is new and not signed. A signing certificate costs money, and without one Windows does not know who made the file.</li>
+  </ul>
+  <p>You can check for yourself. Each version under <a href="#releases">Releases</a> has a VirusTotal report, where many antivirus programs scan the same file, and the <a href="https://github.com/T-Shai/winredline">source code</a> is open to read. One or two alerts out of dozens are often a mistake. If many programs flag it, or if the SHA-256 of your file is different, do not run it.</p>
+  <p>If Windows shows a blue “Windows protected your PC” window, choose “More info”, then “Run anyway” to go on.</p>
+  </div>
+</section>
+
+<section>
+  <h2>What it cannot do</h2>
+  <div class="pane glass">
+  <p>WinRedline cannot help when a freeze comes from a driver or faulty hardware. Some desktop PCs do not report a processor temperature.</p>
+  </div>
+</section>
+
+<section id="releases">
+  <h2>Releases</h2>
+  <div id="list"></div>
+  <p class="dim">To check your download, run <code>Get-FileHash WinRedlineSetup.exe</code> in PowerShell and compare the result with the SHA-256 above.</p>
+  <p><a href="https://github.com/T-Shai/winredline/releases">All releases on GitHub</a></p>
+</section>
+</main>
+
+<footer class="small">
+  WinRedline is an independent project, not affiliated with Microsoft.
+</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function draw() {
+  const used = +$('used').value;
+  const zone = used >= 95 ? 'close' : used >= 90 ? 'warn' : '';
+  $('dial').className = 'dial ' + zone;
+  $('needle').style.transform = `rotate(${150 + (used - 50) * 4.8}deg)`;
+  $('free').textContent = ((100 - used) * 0.16).toFixed(1);
+  const text = { '': 'Nothing to do.', warn: 'Warning sound. You still have time to save.',
+    close: 'Closing the app from your list that uses the most memory.' }[zone];
+  if ($('say').textContent !== text) $('say').textContent = text;
+}
+
+// The file's SHA-256, as computed by GitHub, and the matching VirusTotal report.
+function checksum(f) {
+  const sha = (/^sha256:([0-9a-f]{64})$/.exec(f.digest || '') || [])[1];
+  if (!sha) return [];
+  const p = document.createElement('p'), code = document.createElement('code'), a = document.createElement('a');
+  p.className = 'sum dim'; code.textContent = sha;
+  a.href = 'https://www.virustotal.com/gui/file/' + sha; a.textContent = 'VirusTotal report';
+  p.append('SHA-256 ', code, ' ', a);
+  return [p];
+}
+
+// Built with textContent only: release names come from outside this page.
+function drawReleases(releases) {
+  $('list').replaceChildren(...releases.map(r => {
+    const box = document.createElement('div'), left = document.createElement('div'), h = document.createElement('h3'), d = document.createElement('span');
+    box.className = 'release glass'; h.textContent = r.name || r.tag_name;
+    d.className = 'dim small'; d.textContent = new Date(r.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    left.append(h, d); box.append(left);
+    for (const f of r.assets) {
+      const a = document.createElement('a');
+      a.href = f.browser_download_url; a.textContent = `${f.name} (${Math.ceil(f.size / 1024)} KB)`;
+      box.append(a, ...checksum(f));
+    }
+    return box;
+  }));
+}
+
+$('used').addEventListener('input', draw);
+
+// Same tabs, turning rings and soft light as the home page.
+const root = document.documentElement.style, still = matchMedia('(prefers-reduced-motion: reduce)');
+const tabs = [...document.querySelectorAll('nav a[href^="#"]')], parts = tabs.map(a => document.querySelector(a.hash));
+function mark() {
+  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  const i = end ? parts.length - 1 : Math.max(0, parts.findLastIndex(s => s.getBoundingClientRect().top < innerHeight * 0.4));
+  if (tabs[i].hasAttribute('aria-current')) return;
+  tabs.forEach((a, n) => n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  const nav = tabs[i].parentNode; // on a phone, keep the current tab in view
+  nav.scrollTo({ left: tabs[i].offsetLeft - (nav.clientWidth - tabs[i].offsetWidth) / 2 });
+}
+addEventListener('scroll', () => {
+  mark();
+  if (!still.matches) root.setProperty('--turn', scrollY * 0.03 + 'deg');
+}, { passive: true });
+addEventListener('resize', mark);
+let waiting = false;
+addEventListener('pointermove', e => {
+  if (waiting || still.matches || e.pointerType !== 'mouse') return;
+  waiting = true;
+  requestAnimationFrame(() => { root.setProperty('--x', e.clientX + 'px'); root.setProperty('--y', e.clientY + 'px'); waiting = false; });
+}, { passive: true });
+mark();
+draw();
+
+fetch('https://api.github.com/repos/T-Shai/winredline/releases?per_page=10')
+  .then(r => r.ok ? r.json() : [])
+  .then(l => drawReleases(l.filter(r => !r.draft)))
+  .catch(() => { });
+</script>
+</body>
+</html>

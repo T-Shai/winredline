@@ -6,7 +6,7 @@ A redline for your PC. This small Windows app watches free memory and the temper
 
 ## Install
 
-Run `WinRedlineSetup.exe`. It installs for your user only and needs no administrator rights. Remove it from Windows Settings > Apps.
+Download `WinRedlineSetup.exe` from the [website](https://t-shai.github.io/winredline/) or the [releases](https://github.com/T-Shai/winredline/releases), then run it. It installs for your user only and needs no administrator rights. Remove it from Windows Settings > Apps.
 
 The installer is not signed, so Windows SmartScreen may show a warning the first time.
 
